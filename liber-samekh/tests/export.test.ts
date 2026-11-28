@@ -42,7 +42,8 @@ describe('Exports', async () => {
   it('research ZIP contains every required file and valid checksums', async () => {
     const sink = new MemorySink();
     await buildResearchZip(store, s, sink, { includeEdf: true, includeBids: true, journal: [{ note: 'test' }] }, sum);
-    const bytes = sink.bytes(); writeFileSync(join(OUT, 'bundle.zip'), bytes);
+    const bytes = sink.bytes(); writeFileSync(join(OUT, "bundle.zip"), bytes);
+    const ref = execFileSync("python3", ["-I", "reference/python/run_reference_checks.py", join(OUT, "bundle.zip")]).toString(); expect(ref).toContain("ALL CHECKS PASSED");
     const files = unzipSync(bytes); const root = `LIBER-SAMEKH-${manifest.sessionId}/`;
     for (const f of ['README.txt', 'session_metadata.json', 'eeg_raw.csv', 'eeg_features.csv', 'channels.tsv', 'events.tsv', 'artifacts.csv', 'signal_quality.csv', 'accelerometer.csv',
       'baseline.json', 'analysis_configuration.json', 'astronomical_context.json', 'historical_context.json', 'session_summary.json', 'journal.json', 'checksums.sha256', 'eeg.edf'])

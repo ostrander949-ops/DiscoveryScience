@@ -11,7 +11,12 @@ export interface EdfInput {
   samples: Float64Array[]; annotations: { onset: number; duration: number; text: string }[];
 }
 const pad = (s: string, n: number) => (s.replace(/[^\x20-\x7e]/g, '_') + ' '.repeat(n)).slice(0, n);
-const numField = (x: number, n: number) => { let s = String(x); if (s.length > n) s = x.toPrecision(Math.max(1, n - 6)).replace(/\.?0+e/, 'e'); if (s.length > n) s = String(Math.round(x)); return pad(s, n); };
+
+/** Round outward to the most precise value that fits the 8-character EDF field, so the header is exact. */
+function fit8(x: number, round: (v: number) => number): number {
+  for (let d = 6; d >= 0; d--) { const v = round(x * 10 ** d) / 10 ** d; const str = String(v); if (str.length <= 8) return v; }
+  return round(x);
+}
 
 export function writeEdf(inp: EdfInput): Uint8Array {
   const ns = inp.channelNames.length, fs = Math.round(inp.fs), n = inp.samples[0]?.length ?? 0;
@@ -27,11 +32,11 @@ export function writeEdf(inp: EdfInput): Uint8Array {
     + pad(`Startdate ${two(d.getUTCDate())}-${months[d.getUTCMonth()]}-${d.getUTCFullYear()} ${inp.recordingLabel} X NeurosityCrown`, 80)
     + `${two(d.getUTCDate())}.${two(d.getUTCMonth() + 1)}.${two(d.getUTCFullYear() % 100)}` + `${two(d.getUTCHours())}.${two(d.getUTCMinutes())}.${two(d.getUTCSeconds())}`
     + pad(String(headerBytes), 8) + pad('EDF+C', 44) + pad(String(records), 8) + pad('1', 8) + pad(String(nsig), 4);
-  const phys = inp.samples.map((x) => { let lo = Infinity, hi = -Infinity; for (const v of x) if (Number.isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } if (!Number.isFinite(lo)) { lo = -1; hi = 1; } if (hi - lo < 1e-3) { hi += 0.5; lo -= 0.5; } return [lo, hi]; });
+  const phys = inp.samples.map((x) => { let lo = Infinity, hi = -Infinity; for (const v of x) if (Number.isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } if (!Number.isFinite(lo)) { lo = -1; hi = 1; } if (hi - lo < 1e-3) { hi += 0.5; lo -= 0.5; } return [fit8(lo, Math.floor), fit8(hi, Math.ceil)]; });
   const labels = [...inp.channelNames.map((c) => `EEG ${c}`), 'EDF Annotations'];
   h += labels.map((l) => pad(l, 16)).join('') + labels.map((_, i) => pad(i < ns ? 'dry electrode' : '', 80)).join('')
     + labels.map((_, i) => pad(i < ns ? 'uV' : '', 8)).join('')
-    + labels.map((_, i) => (i < ns ? numField(phys[i][0], 8) : pad('-1', 8))).join('') + labels.map((_, i) => (i < ns ? numField(phys[i][1], 8) : pad('1', 8))).join('')
+    + labels.map((_, i) => (i < ns ? pad(String(phys[i][0]), 8) : pad('-1', 8))).join('') + labels.map((_, i) => (i < ns ? pad(String(phys[i][1]), 8) : pad('1', 8))).join('')
     + labels.map(() => pad('-32768', 8)).join('') + labels.map(() => pad('32767', 8)).join('')
     + labels.map((_, i) => pad(i < ns ? 'device filters (see channels.tsv)' : '', 80)).join('')
     + labels.map((_, i) => pad(String(i < ns ? fs : annSamples), 8)).join('') + labels.map(() => pad('', 32)).join('');
