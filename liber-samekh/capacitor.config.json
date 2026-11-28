@@ -1,0 +1,9 @@
+{
+  "appId": "com.discoveryscience.libersamekh",
+  "appName": "Liber Samekh",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" },
+  "backgroundColor": "#050509",
+  "android": { "allowMixedContent": false, "captureInput": true, "webContentsDebuggingEnabled": false },
+  "plugins": { "SplashScreen": { "launchShowDuration": 900, "backgroundColor": "#050509", "showSpinner": false, "androidScaleType": "CENTER_INSIDE" } }
+}
