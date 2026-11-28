@@ -5,6 +5,8 @@ on:
   pull_request:
     paths: ['liber-samekh/**']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,3 +32,16 @@ jobs:
           path: |
             liber-samekh/android/app/build/outputs/apk/debug/app-debug.apk
             liber-samekh/android/app/build/outputs/bundle/release/app-release.aab
+      # Publish the debug APK as a pre-release so it can be downloaded straight onto a phone.
+      - name: Publish debug APK pre-release
+        if: github.event_name != 'pull_request'
+        working-directory: liber-samekh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: liber-samekh-v1.0.0-debug
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk liber-samekh-1.0.0-debug.apk
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
+            --title "Liber Samekh 1.0.0 (debug build)" \
+            --notes "Debug APK for sideloading. Not validated on physical Neurosity hardware. Built from $GITHUB_SHA."
+          gh release upload "$TAG" liber-samekh-1.0.0-debug.apk --clobber
