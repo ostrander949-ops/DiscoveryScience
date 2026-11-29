@@ -18,7 +18,7 @@ import { summaryFor } from '../sessions';
 const SECTIONS = TEXT.point_I.sections;
 
 /** The circle, rotated so that its East lies at the real East when a heading is known. */
-function circleSvg(o: { heading: number | null; active: string; boleskine: number | null; feedback: number | null; arcFrom?: number; arcProgress?: number; colour: boolean; reduced: boolean }) {
+export function circleSvg(o: { heading: number | null; active: string; boleskine: number | null; feedback: number | null; arcFrom?: number; arcProgress?: number; colour: boolean; reduced: boolean }) {
   const rot = o.heading === null ? 0 : -o.heading;
   const q = STATIONS.slice(0, 4);
   const act = STATIONS.find((s) => s.section === o.active);
@@ -42,7 +42,7 @@ function circleSvg(o: { heading: number | null; active: string; boleskine: numbe
     <rect x="-0.06" y="-0.06" width="0.12" height="0.12" fill="none" stroke="#EACB70" stroke-width="0.012"/>
     ${spirit ? `<polygon points="${star}" fill="none" stroke="#8064BC" stroke-width="0.016"/>${act!.vertical === 'up' ? '<line x1="0" y1="-0.06" x2="0" y2="-0.55" stroke="#8064BC" stroke-width="0.012"/><polygon points="0,-0.6 -0.03,-0.53 0.03,-0.53" fill="#8064BC"/>' : ''}` : ''}</svg>`;
 }
-function compassSvg(h: HeadingState) {
+export function compassSvg(h: HeadingState) {
   const rot = h.heading === null ? 0 : -h.heading;
   return `<svg viewBox="-1 -1 2 2" aria-label="Compass"><circle r="0.95" fill="rgba(5,5,9,.7)" stroke="#C7A568" stroke-width="0.04"/><g transform="rotate(${rot})"><polygon points="0,-0.8 0.12,0 -0.12,0" fill="#C8402E"/><polygon points="0,0.8 0.12,0 -0.12,0" fill="#E8D9BB"/><text y="-0.55" x="0" font-size="0.3" text-anchor="middle" fill="#E8D9BB" transform="rotate(${-rot} 0 -0.62)">N</text></g></svg>`;
 }

@@ -71,3 +71,10 @@ describe('Filters and CSV', () => {
     expect(csvCell('a,"b"')).toBe('"a,""b"""'); expect(csvCell(NaN)).toBe(''); expect(csvCell(null)).toBe(''); expect(csvCell(0)).toBe('0');
   });
 });
+
+describe('Transient muscle bursts', () => {
+  it('a 1.5-s broadband burst inside a 4-s window is flagged and gamma is excluded', () => {
+    const r = new Rng(21); const w = win((_c, i, v) => (i > 400 && i < 784 ? v + 30 * r.gauss() : v));
+    expect(codes(w)).toContain('muscle_emg:suspected'); expect(w.gammaAbsQuiet).toBeNull();
+  });
+});

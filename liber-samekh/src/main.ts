@@ -17,21 +17,27 @@ import { renderJournal } from './ui/screens/journal';
 import { renderLibrary } from './ui/screens/library';
 import { renderSettings } from './ui/screens/settings';
 import { renderAbout } from './ui/screens/about';
+import { renderHome } from './ui/screens/home';
+import { renderRite } from './ui/screens/rite';
+import { renderJourney } from './ui/screens/journey';
+import { renderStudy } from './ui/screens/study';
 
 type Render = (root: HTMLElement, p: URLSearchParams) => unknown;
 const ROUTES: Record<string, { title: string; render: Render; nav?: string }> = {
-  sanctum: { title: 'Sanctum', render: renderSanctum, nav: 'sanctum' }, liber: { title: 'Liber DCCC', render: renderLiber, nav: 'liber' },
-  chamber: { title: 'Chamber', render: renderChamber, nav: 'chamber' }, geometry: { title: 'Geometry', render: renderGeometry, nav: 'geometry' },
-  lab: { title: 'EEG Lab', render: renderLab, nav: 'lab' }, journal: { title: 'Liber Actionum', render: renderJournal, nav: 'journal' },
-  library: { title: 'Library', render: renderLibrary, nav: 'library' }, settings: { title: 'Settings', render: renderSettings }, about: { title: 'About', render: renderAbout },
+  home: { title: 'Practice', render: renderHome, nav: 'home' }, rite: { title: 'The Rite', render: renderRite, nav: 'home' }, journey: { title: 'Journey', render: renderJourney, nav: 'journal' },
+  journal: { title: 'Journal', render: renderJournal, nav: 'journal' }, study: { title: 'Study', render: renderStudy, nav: 'study' },
+  liber: { title: 'Liber DCCC', render: renderLiber, nav: 'study' }, chamber: { title: 'Chamber', render: renderChamber, nav: 'study' }, geometry: { title: 'Geometry', render: renderGeometry, nav: 'study' },
+  library: { title: 'Library', render: renderLibrary, nav: 'study' }, sanctum: { title: 'Sanctum', render: renderSanctum, nav: 'home' },
+  lab: { title: 'Headset & lab', render: renderLab, nav: 'lab' }, settings: { title: 'Settings', render: renderSettings, nav: 'settings' }, about: { title: 'About', render: renderAbout, nav: 'settings' },
 };
-const NAV = ['sanctum', 'liber', 'chamber', 'geometry', 'lab', 'journal', 'library'];
-const LABEL: Record<string, string> = { sanctum: 'Sanctum', liber: 'Liber DCCC', chamber: 'Chamber', geometry: 'Geometry', lab: 'EEG Lab', journal: 'Actionum', library: 'Library' };
+const NAV = ['home', 'journal', 'study', 'lab'];
+const LABEL: Record<string, string> = { home: 'Practice', journal: 'Journal', study: 'Study', lab: 'Headset' };
+const NAV_ICON: Record<string, string> = { home: ICONS.chamber, journal: ICONS.journal, study: ICONS.liber, lab: ICONS.lab };
 
 let cleanup: (() => void) | null = null;
 async function route() {
-  const [path, q] = (location.hash.replace(/^#\/?/, '') || 'sanctum').split('?');
-  const r = ROUTES[path] ?? ROUTES.sanctum; const root = document.getElementById('app')!;
+  const [path, q] = (location.hash.replace(/^#\/?/, '') || 'home').split('?');
+  const r = ROUTES[path] ?? ROUTES.home; const root = document.getElementById('app')!;
   try { cleanup?.(); } catch { /* ignore */ } cleanup = null;
   document.title = `${r.title} · Liber Samekh`;
   document.querySelectorAll('#tabs a').forEach((a) => a.classList.toggle('active', a.getAttribute('data-r') === (r.nav ?? '')));
@@ -40,7 +46,7 @@ async function route() {
   window.scrollTo(0, 0);
 }
 function nav() {
-  document.getElementById('tabs')!.innerHTML = NAV.map((k) => `<a href="#/${k}" data-r="${k}">${ICONS[k]}${LABEL[k]}</a>`).join('') + `<a href="#/settings" data-r="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Settings</a>`;
+  document.getElementById('tabs')!.innerHTML = NAV.map((k) => `<a href="#/${k}" data-r="${k}">${NAV_ICON[k]}${LABEL[k]}</a>`).join('') + `<a href="#/settings" data-r="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Settings</a>`;
 }
 function stars() {
   const c = document.getElementById('stars') as HTMLCanvasElement, g = c.getContext('2d')!;

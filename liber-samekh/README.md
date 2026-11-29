@@ -4,14 +4,13 @@
 
 A historically faithful digital study edition of Aleister Crowley's **Liber Samekh (Liber DCCC)** combined with a personal **EEG research laboratory** for the Neurosity Crown. The traditional religious purpose of the ceremony is presented as history; EEG is treated strictly as a measurement of physiological activity, never as a detector of supernatural entities.
 
-## Destinations
-1. **Sanctum** — time, sun, moon, planetary hour (context only), headset and 8‑channel quality, latest session, trends, notes, edition.
-2. **Liber DCCC** — Points I–III with section lettering A–J, Crowley's footnotes, provenance labels, barbarous‑name study with reading guides and uncertainty.
-3. **Ceremonial Chamber** — Historical mode (every section, with Point II's quarters, colours, widdershins circuit, Boleskine bearing, live compass, AR camera view, narration) and Contemplative mode (10/20/30‑min modern sessions, secular controls, manual recording; pause/skip/end/grounding exit).
-4. **Sacred Geometry** — computed pentagrams, Spirit pentagrams, hexagram, unicursal hexagram, Tree of Life; animation, pinch‑zoom, SVG/PNG export, sources.
-5. **EEG Laboratory** — Neurosity sign‑in, device selection, live research/five‑band views, sessions, reports, exports, longitudinal comparison; clearly labelled simulator.
-6. **Liber Actionum** — private diary linked to sessions, time‑locked observations, dictation.
-7. **Scholar's Library** — history from the Stele of Jeu to Crowley with citations, comparison, supplementary works, source manifest, narration audio library (record/import your own).
+## How it's organised (v1.1 — practice first)
+1. **Practice** — choose the Full (~36 min) or Short (~26 min) rite and begin. A full-screen guided player walks you through Liber Samekh one step at a time:
+   preparation → stillness (eyes open / eyes closed: your personal EEG baseline) → banishing → **A** the Oath and **Aa** at the centre → **B** Air (East) → widdershins three-quarter turns to **C** Fire (South), **D** Water (West), **E** Earth (North) → **F** Spirit rising, facing Boleskine → **Ff** → **G** Spirit received → **Gg** the Attainment → **H** → **J** "Such are the Words!" → extended silence → return.
+   Every step shows what to do now (modern guidance), where to face (live compass), the words of the section, and — one tap away — *what Crowley wrote* (verbatim from Point II/III) and the full commentary. After each section a timed silent contemplation holds Crowley's own image for that quarter, with gentle neurofeedback. Pause, go back, skip or ground-and-exit at any moment. Works with or without a headset.
+2. **Journal** — every rite and recording with your notes (Liber Actionum). Each rite opens a **journey report**: your EEG step by step (alpha/theta/gamma relative to your own baseline), what stood out, and the full research report with exports.
+3. **Study** — the encyclopedia: complete edition (Points I–III), barbarous names, interactive circle, sacred geometry, Scholar's Library.
+4. **Headset** — Neurosity sign-in, live research view, research protocols (fixed-length sessions and a secular control), longitudinal comparison, exports.
 
 ## Documentation
 | | |

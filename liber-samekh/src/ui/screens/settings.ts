@@ -22,7 +22,7 @@ export function renderSettings(root: HTMLElement) {
     <div class="panel"><h3>Exports</h3>${chk('includeJournalInExport', 'Offer journal entries in exports by default')}${chk('encryptExports', 'Encrypt research ZIP by default')}<label>Max. raw rows in the XLSX "EEG Samples" sheet</label><input type="number" id="xr" min="1000" max="1048574" value="${s.xlsxRawRows}"></div>
     <div class="panel"><h3>Privacy</h3><p>All data stay on this phone. The app has no advertising or analytics SDKs. Network use: Neurosity's own service when you connect a Crown; nothing else.</p>
       <button class="danger" id="wipe">Delete ALL data (sessions, journal, audio, settings)</button></div>
-    <div class="panel"><p class="sub">Liber Samekh v1.0.0 · Discovery Science, Inc. · <a href="#/about">About, privacy policy and limitations</a></p></div>`;
+    <div class="panel"><p class="sub">Liber Samekh v1.1.0 · Discovery Science, Inc. · <a href="#/about">About, privacy policy and limitations</a></p></div>`;
   root.querySelectorAll<HTMLInputElement>('[data-k]').forEach((el) => el.addEventListener('change', () => { app.saveSettings({ [el.dataset.k!]: el.checked } as any); if (el.dataset.k === 'useLocation') void app.refreshLocation(); }));
   (root.querySelector('#narr') as HTMLSelectElement).value = s.narration; (root.querySelector('#fbm') as HTMLSelectElement).value = s.feedbackMode; (root.querySelector('#fbv') as HTMLSelectElement).value = s.feedbackVariable;
   root.querySelector('#narr')!.addEventListener('change', (e) => app.saveSettings({ narration: (e.target as HTMLSelectElement).value as any }));

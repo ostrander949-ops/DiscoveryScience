@@ -13,10 +13,14 @@ export const FEEDBACK_VARIABLES: { id: Settings['feedbackVariable']; label: stri
   { id: 'alpha_z', label: 'Alpha z vs own baseline' }, { id: 'theta_z', label: 'Theta z vs own baseline' },
   { id: 'gamma_quiet_z', label: 'Artifact-controlled low gamma z' }, { id: 'none', label: 'No feedback' },
 ];
+const FRIENDLY: Record<string, string> = {
+  eye_movement: 'eye movement detected', jaw_or_facial: 'jaw or face muscle tension', head_movement: 'head movement', speech_interval: 'speaking',
+  missing_samples: 'signal dropout', straddles_phase_boundary: 'step change',
+};
 export function feedbackValue(w: WindowFeatures | null, recent: WindowFeatures[], variable: Settings['feedbackVariable']): { value: number | null; reason: string } {
   if (!w || variable === 'none') return { value: null, reason: 'feedback off' };
-  if (!w.valid) return { value: null, reason: `suspended: ${w.reasons.join(', ') || 'invalid window'}` };
-  if (w.deviceQualityScore !== null && w.deviceQualityScore < 0.5) return { value: null, reason: 'suspended: signal quality inadequate' };
+  if (!w.valid) return { value: null, reason: w.reasons.map((r) => FRIENDLY[r] ?? r.replace(/_/g, ' ')).join(', ') || 'signal not clean' };
+  if (w.deviceQualityScore !== null && w.deviceQualityScore < 0.5) return { value: null, reason: 'sensor contact is weak' };
   const z = (v: number | null | undefined) => (v === null || v === undefined || !Number.isFinite(v) ? null : Math.max(0, Math.min(1, (v + 3) / 6)));
   switch (variable) {
     case 'alpha_rel': return { value: Math.max(0, Math.min(1, w.global.rel.alpha / 0.5)), reason: '' };

@@ -1,11 +1,17 @@
 # Google Play listing — draft
 
 **App name:** Liber Samekh — The Bornless One
-**Short description (≤ 80):** A study edition of Crowley's Liber Samekh with a personal EEG laboratory.
+**Short description (≤ 80):** A guided rite of Liber Samekh, with neurofeedback and EEG journey reports.
 **Category:** Books & Reference · **Content rating:** questionnaire pending (religious/esoteric text; no violence)
 
 ## Full description
 LIBER SAMEKH — THE BORNLESS ONE is a digital study edition of Aleister Crowley's Liber Samekh (Liber DCCC), the ritual he prepared in 1921 "for the Attainment of the Knowledge and Conversation of the Holy Guardian Angel" and published in 1929 in *Magick in Theory and Practice*.
+
+**A guided practice**
+• Begin the rite and be led through it one step at a time: the Oath at the centre, Air in the East, the widdershins turns to Fire, Water and Earth, Spirit rising toward Boleskine and received, the Attainment, and a closing silence.
+• Each step tells you what to do now, where to face (live compass) and the words to read — with Crowley's own instruction one tap away.
+• A quiet contemplation after every section holds Crowley's image for that quarter, with gentle, optional neurofeedback.
+• Afterwards, a journey report shows your EEG step by step against your own baseline.
 
 **A faithful edition**
 • The complete ritual (Point I) with Crowley's commentary (Points II and III), original section lettering A–J, his transliterations and his own footnotes.
@@ -29,7 +35,7 @@ Private by design: no ads, no analytics, nothing uploaded by the app.
 ## Assets
 * Icon 512×512: `store/graphics/icon-512.png`
 * Feature graphic 1024×500: `store/graphics/feature-graphic-1024x500.png`
-* Phone screenshots 1080×1920: `store/screenshots/01…07` (EEG screens show the built‑in **simulator**; caption them "Simulated data shown").
+* Phone screenshots 1080×1920: `store/screenshots/01…09` (EEG screens show the built‑in **simulator**; caption them "Simulated data shown").
 
 ## Data safety form
 Collected: none transmitted to developer. Location, audio, health‑related (EEG) processed on device only; EEG also exchanged with Neurosity when the user connects a Crown (third‑party service, user‑initiated). Encryption in transit: Neurosity SDK (HTTPS/WSS). Deletion: in app.

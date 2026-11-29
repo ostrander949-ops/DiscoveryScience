@@ -10,6 +10,8 @@ import { TEXT } from '../content/text';
 import { audio } from '../audio/engine';
 import { headingService } from '../compass/heading';
 import type { WindowFeatures } from '../dsp/analyzer';
+import { PracticeRunner } from '../practice/runner';
+import { buildRite, RitePace } from '../practice/rite';
 
 export interface Settings {
   reducedMotion: boolean; lineHz: 50 | 60; stream: StreamKind; feedbackMode: 'immersive' | 'fiveband' | 'research';
@@ -36,7 +38,7 @@ class App {
   readonly events = new Emitter<AppEvents>();
   settings = loadSettings(); store = fileStore; provider: EegProvider | null = null; neurosity = new NeurosityProvider();
   quality: SignalQualitySample | null = null; status: DeviceStatusSample | null = null; connection: ConnectionState = 'disconnected';
-  location: { lat: number; lon: number; source: string } | null = null; recorder: SessionRecorder | null = null; runner: SessionRunner | null = null;
+  location: { lat: number; lon: number; source: string } | null = null; recorder: SessionRecorder | null = null; runner: SessionRunner | null = null; practice: PracticeRunner | null = null;
   lastWindow: WindowFeatures | null = null; private unsubs: (() => void)[] = [];
 
   saveSettings(p: Partial<Settings>) { this.settings = { ...this.settings, ...p }; try { localStorage.setItem(KEY, JSON.stringify(this.settings)); } catch { /* storage full */ } document.documentElement.classList.toggle('reduced-motion', this.settings.reducedMotion); this.events.emit('settings', this.settings); }
@@ -69,9 +71,27 @@ class App {
     if (isNative()) await LsNative.keepScreenOn({ on: true }).catch(() => undefined);
     this.runner = new SessionRunner(this, protocol, rec); this.runner.start(); return this.runner;
   }
+  /** Start the guided rite. Records EEG when a headset (or the simulator) is connected; otherwise practice only. */
+  async startPractice(pace: RitePace): Promise<PracticeRunner> {
+    if (this.practice || this.recorder) throw new Error('A session is already running.');
+    const steps = buildRite(pace); let rec: SessionRecorder | null = null;
+    if (this.provider?.device()) {
+      rec = new SessionRecorder(this.store, this.provider);
+      await rec.begin({ protocolId: `rite-${pace}`, protocolTitle: pace === 'full' ? 'The Guided Rite · full' : 'The Guided Rite · short', condition: 'liber_samekh', textVersion: TEXT.text_version, stream: this.settings.stream, lineHz: this.settings.lineHz, location: this.location });
+      rec.events.on('window', (w) => { this.lastWindow = w; this.events.emit('window', w); });
+      this.recorder = rec; await sessionForeground(true, 'The Guided Rite', 'Recording EEG. Tap to return.').catch(() => undefined);
+    }
+    if (isNative()) await LsNative.keepScreenOn({ on: true }).catch(() => undefined);
+    this.practice = new PracticeRunner(steps, rec, pace); this.practice.begin(); return this.practice;
+  }
+  async endPractice(notes = ''): Promise<string | null> {
+    const p = this.practice; if (!p) return null; p.stop(); this.practice = null;
+    if (isNative()) await LsNative.keepScreenOn({ on: false }).catch(() => undefined);
+    return this.recorder ? this.endRecording(notes) : null;
+  }
   async endRecording(notes = ''): Promise<string | null> {
     const rec = this.recorder; if (!rec) return null;
-    this.runner?.stopTimers(); const m = await rec.finish(notes);
+    this.runner?.stopTimers(); this.practice?.stop(); const m = await rec.finish(notes);
     this.recorder = null; this.runner = null; this.events.emit('runner', null);
     await sessionForeground(false).catch(() => undefined); if (isNative()) await LsNative.keepScreenOn({ on: false }).catch(() => undefined);
     audio.stopFeedback(); return m.sessionId;

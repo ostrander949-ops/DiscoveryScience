@@ -1,7 +1,7 @@
 import { averagePsd, BandName, BANDS, FIVE_BANDS, spectralFeatures, SpectralFeatures, highGammaAllowed } from './bands';
 import { defaultWelch, Psd, welch, WelchConfig } from './welch';
 import { annotateWindow, ArtifactFlag, ArtifactThresholds, DEFAULT_THRESHOLDS, windowValidity } from './artifacts';
-import { filtfilt, lowpass, preprocess, PreprocessConfig, defaultPreprocess } from './filters';
+import { filtfilt, lowpass, highpass, preprocess, PreprocessConfig, defaultPreprocess } from './filters';
 import { mean } from '../core/util';
 
 export interface AnalysisConfig {
@@ -66,21 +66,29 @@ function linePeak(p: Psd, lineHz: number): number {
   return p.psd[k] / (neigh.reduce((a, b) => a + b, 0) / neigh.length);
 }
 
+/** max / lower-quartile RMS over non-overlapping blocks (edge blocks excluded to avoid filter transients). */
+export function burstRatio(x: Float64Array, block: number): number {
+  const r: number[] = [];
+  for (let o = block; o + block <= x.length - block; o += block) { let s = 0; for (let k = 0; k < block; k++) s += x[o + k] ** 2; r.push(Math.sqrt(s / block)); }
+  if (r.length < 3) return 1; const sorted = [...r].sort((a, b) => a - b); const med = sorted[Math.floor((sorted.length - 1) * 0.25)]; // lower quartile: robust to bursts covering half the window
+  return med > 0 ? Math.max(...r) / med : 1;
+}
+
 export function analyzeWindow(inp: WindowInput, cfg: AnalysisConfig): WindowFeatures {
   const specs: SpectralFeatures[] = [], psds: Psd[] = [], low: Float64Array[] = [], lineRatios: number[] = [];
-  const lp = lowpass(cfg.fs, 4);
+  const lp = lowpass(cfg.fs, 4), hp = highpass(cfg.fs, 25); const bursts: number[] = [];
   const pre = inp.data.map((x) => preprocess(x, cfg.fs, cfg.preprocess));
   pre.forEach((x, i) => {
     const p = welch(x, cfg.welch);
     psds.push(p);
     specs.push(spectralFeatures(p, { highGamma: cfg.highGamma, lineHz: cfg.preprocess.lineHz }));
-    low.push(filtfilt(x, lp));
+    low.push(filtfilt(x, lp)); bursts.push(burstRatio(filtfilt(x, hp), Math.round(cfg.fs / 2)));
     if (cfg.preprocess.stream === 'rawUnfiltered') lineRatios.push(linePeak(welch(inp.data[i], cfg.welch), cfg.preprocess.lineHz));
   });
   const completeness = inp.expectedSamples > 0 ? Math.min(1, inp.presentSamples / inp.expectedSamples) : 0;
   const flags = annotateWindow(
     inp.channelNames.map((name, i) => ({ name, x: pre[i], xLow: low[i], spec: specs[i], deviceQuality: inp.deviceQuality?.[name],
-      linePeakRatio: lineRatios.length ? lineRatios[i] : undefined })),
+      linePeakRatio: lineRatios.length ? lineRatios[i] : undefined, hfBurstRatio: bursts[i] })),
     { completeness, acc: inp.acc, speech: inp.speech, thresholds: cfg.thresholds });
   const v = windowValidity(inp.channelNames, flags, cfg.minValidChannels);
 

@@ -40,8 +40,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: liber-samekh-v1.0.0-debug
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk liber-samekh-1.0.0-debug.apk
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
-            --title "Liber Samekh 1.0.0 (debug build)" \
-            --notes "Debug APK for sideloading. Not validated on physical Neurosity hardware. Built from $GITHUB_SHA."
-          gh release upload "$TAG" liber-samekh-1.0.0-debug.apk --clobber
+          VERSION=$(node -p "require('./package.json').version")
+          cp android/app/build/outputs/apk/debug/app-debug.apk liber-samekh-debug.apk
+          cp liber-samekh-debug.apk liber-samekh-1.0.0-debug.apk   # keeps the first shared download link working
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Liber Samekh (debug build)" --notes "pending"
+          gh release edit "$TAG" --title "Liber Samekh $VERSION (debug build)" \
+            --notes "Debug APK for sideloading, version $VERSION, built from $GITHUB_SHA. Not validated on physical Neurosity hardware. Each CI build is signed with a fresh debug key: uninstall the previous version before installing this one."
+          gh release upload "$TAG" liber-samekh-debug.apk liber-samekh-1.0.0-debug.apk --clobber

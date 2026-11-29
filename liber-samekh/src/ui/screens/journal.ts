@@ -2,7 +2,7 @@ import { app } from '../../app/state';
 import { blankEntry, Journal, JOURNAL_FIELDS, JournalEntry } from '../../journal/store';
 import { dictate, isNative } from '../../native/bridge';
 import { TEXT } from '../../content/text';
-import { loadSession } from '../../session/analysis';
+import { listSessions, loadSession } from '../../session/analysis';
 import { esc, toast } from '../dom';
 
 export async function renderJournal(root: HTMLElement, params: URLSearchParams) {
@@ -30,7 +30,18 @@ export async function renderJournal(root: HTMLElement, params: URLSearchParams) 
     return;
   }
   const all = await j.all();
-  root.innerHTML = `<h1>Liber Actionum</h1><p class="sub">A diary in the manner of the historical magical record: what was done, when, and what was observed — kept privately on this phone.</p>
-    <button id="new">New entry</button>${all.map((e) => `<div class="panel"><div class="row" style="justify-content:space-between"><b>${esc(e.date)}</b><a href="#/journal?edit=${e.id}">Open</a></div><p>${esc((e.intention || e.thoughts || e.experiences || '').slice(0, 280))}</p><p class="sub">${esc(e.passages.join(', '))}${e.sessionId ? ' · linked EEG session' : ''}</p></div>`).join('') || '<div class="panel"><p class="sub">No entries yet.</p></div>'}`;
+  const sessions = await listSessions(app.store);
+  const byS = new Map(all.filter((e) => e.sessionId).map((e) => [e.sessionId!, e]));
+  type Row = { t: string; html: string };
+  const rows: Row[] = [
+    ...sessions.map((m) => { const e = byS.get(m.sessionId); const rite = m.protocolId.startsWith('rite-');
+      return { t: m.startedUtc, html: `<article class="log-card"><div class="log-top"><span class="eyebrow">${rite ? 'Rite' : 'Recording'}</span><time>${esc(new Date(m.startedUtc).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }))}</time></div>
+        <h3>${esc(m.protocolTitle)}${m.simulated ? ' <span class="tag sim">simulated</span>' : ''}</h3>
+        ${e ? `<p>${esc((e.imagery || e.experiences || e.thoughts || e.insights || e.intention || '').slice(0, 220))}</p>` : '<p class="sub">No notes yet.</p>'}
+        <div class="row">${rite ? `<a class="btn small" href="#/journey?id=${encodeURIComponent(m.sessionId)}">Journey</a>` : `<a class="btn small" href="#/lab?tab=report&id=${encodeURIComponent(m.sessionId)}">Report</a>`}${e ? `<a class="btn ghost small" href="#/journal?edit=${e.id}">Notes</a>` : `<a class="btn ghost small" href="#/journal?new=1&session=${encodeURIComponent(m.sessionId)}">Add notes</a>`}</div></article>` }; }),
+    ...all.filter((e) => !e.sessionId || !sessions.some((m) => m.sessionId === e.sessionId)).map((e) => ({ t: e.createdUtc, html: `<article class="log-card"><div class="log-top"><span class="eyebrow">Note</span><time>${esc(e.date)}</time></div><p>${esc((e.intention || e.thoughts || e.experiences || '').slice(0, 260))}</p><a class="btn ghost small" href="#/journal?edit=${e.id}">Open</a></article>` })),
+  ].sort((a, b) => b.t.localeCompare(a.t));
+  root.innerHTML = `<header class="j-head"><span class="eyebrow">Liber Actionum</span><h1>Your journal</h1><p class="sub">Every rite and recording, with what you noticed. Kept privately on this phone.</p></header>
+    <button id="new" class="ghost">New note</button><div class="log">${rows.map((r) => r.html).join('') || '<p class="sub">Nothing yet. Begin the rite from the Practice tab.</p>'}</div>`;
   root.querySelector('#new')!.addEventListener('click', () => { location.hash = '#/journal?new=1'; });
 }

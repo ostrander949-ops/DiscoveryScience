@@ -5,7 +5,7 @@ import { Baseline, buildBaseline, zScore } from '../dsp/zscore';
 import type { AccelSample, ConnectionState, DeviceDescriptor, EegEpoch, EegProvider, SignalQualitySample, StreamKind } from '../eeg/types';
 import { BufferedAppender, FileStore } from './filestore';
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 export const RAW_ROWS_PER_PART = 60000; // ~3.9 min at 256 Hz: bounds memory when exporting
 
 export interface SessionEvent {
@@ -281,8 +281,10 @@ export function computeBaselines(windows: WindowFeatures[], bands: string[]) {
  * the eyes-open baseline, eyes-closed phases (contemplation, recovery) with the
  * eyes-closed baseline; if that baseline is insufficient, the within-session one.
  */
+export const EYES_OPEN_PHASES = ['reading', 'baseline_eo', 'preparation', 'banishing'];
+export const EYES_CLOSED_PHASES = ['contemplation', 'section_contemplation', 'recovery', 'baseline_ec'];
 export function referenceBaseline(b: { eo: Baseline | null; ec: Baseline | null; all: Baseline | null }, phase: string): Baseline | null {
-  const pick = phase === 'reading' || phase === 'baseline_eo' ? b.eo : phase === 'contemplation' || phase === 'recovery' || phase === 'baseline_ec' ? b.ec : null;
+  const pick = EYES_OPEN_PHASES.includes(phase) ? b.eo : EYES_CLOSED_PHASES.includes(phase) ? b.ec : null;
   if (pick?.sufficient) return pick;
   return b.all?.sufficient ? b.all : null;
 }

@@ -24,7 +24,7 @@ export interface ArtifactThresholds {
   flatlineStdUv: number; saturationAbsUv: number; instabilityPtpUv: number;
   eogPtpUv: number; eogCorr: number; emgSlope: number; emgGammaRel: number;
   jawMinChannels: number; motionAccStdG: number; motionAngleDeg: number;
-  lineRatio: number; minCompleteness: number;
+  lineRatio: number; minCompleteness: number; hfBurstRatio: number;
 }
 export const DEFAULT_THRESHOLDS: ArtifactThresholds = {
   flatlineStdUv: 0.1,      // < 0.1 uV SD over 4 s: no physiological signal
@@ -39,11 +39,14 @@ export const DEFAULT_THRESHOLDS: ArtifactThresholds = {
   motionAngleDeg: 5,       // pitch or roll change within the window
   lineRatio: 8,            // line-frequency bin power / neighbouring bins (rawUnfiltered only)
   minCompleteness: 0.95,   // fraction of expected samples present
+  hfBurstRatio: 3,         // a 0.5-s block with >25 Hz RMS 3x the lower-quartile block = transient muscle burst
 };
 
 export interface ChannelWindowInput {
   name: string; x: Float64Array; xLow?: Float64Array; spec: SpectralFeatures; deviceQuality?: string;
   linePeakRatio?: number;
+  /** max / median RMS of >25 Hz activity over 0.5-s blocks (transient muscle bursts). */
+  hfBurstRatio?: number;
 }
 export interface WindowContext {
   completeness: number;
@@ -81,7 +84,10 @@ export function annotateWindow(chs: ChannelWindowInput[], ctx: WindowContext): A
     else if (c.deviceQuality === 'bad') flags.push({ code: 'poor_signal', level: 'suspected', channel: c.name, value: null, rule: 'device signal quality = bad' });
     if (ptp > t.instabilityPtpUv) flags.push({ code: 'electrode_instability', level: 'suspected', channel: c.name, value: ptp, rule: `peak-to-peak > ${t.instabilityPtpUv} uV` });
     const emg = c.spec.slope20to45 > t.emgSlope && c.spec.rel.gamma > t.emgGammaRel;
-    if (emg) { emgChannels++; flags.push({ code: 'muscle_emg', level: 'suspected', channel: c.name, value: c.spec.slope20to45, rule: `20-45 Hz log-log slope > ${t.emgSlope} and gamma rel > ${t.emgGammaRel}` }); }
+    const burst = c.hfBurstRatio !== undefined && c.hfBurstRatio > t.hfBurstRatio;
+    if (emg) flags.push({ code: 'muscle_emg', level: 'suspected', channel: c.name, value: c.spec.slope20to45, rule: `20-45 Hz log-log slope > ${t.emgSlope} and gamma rel > ${t.emgGammaRel}` });
+    else if (burst) flags.push({ code: 'muscle_emg', level: 'suspected', channel: c.name, value: c.hfBurstRatio!, rule: `transient >25 Hz burst: 0.5-s block RMS > ${t.hfBurstRatio}x lower-quartile block RMS` });
+    if (emg || burst) emgChannels++;
     if (c.linePeakRatio !== undefined && c.linePeakRatio > t.lineRatio)
       flags.push({ code: 'line_interference', level: 'suspected', channel: c.name, value: c.linePeakRatio, rule: `line bin / neighbours > ${t.lineRatio}` });
   }

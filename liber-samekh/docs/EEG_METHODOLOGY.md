@@ -13,6 +13,9 @@ Every parameter below is also written into each export (`analysis_configuration.
 ## Events
 Recorded when they actually happen (not when scheduled): session start/end, phase start/end (baseline EO/EC, reading, contemplation, recovery), historical section displayed, speech start/end, pause/resume, phase skipped, user observation, movement, signal interruption/recovery, missing samples, grounding exit. Onsets in seconds from session start, plus UTC, monotonic time and the device sample index at that moment.
 
+## Guided rite: phases and steps (v1.1)
+Each rite step sets the recording phase: `preparation`, `baseline_eo`, `baseline_ec`, `banishing`, `reading` (Point I sections, section id recorded), `section_contemplation` (the timed silence after each section), `contemplation` (final silence), `recovery`. Eyes-open phases (preparation, banishing, reading) are compared with the eyes-open baseline; eyes-closed phases with the eyes-closed baseline. Step boundaries are ACTUAL `rite_step` events (including back-steps and pauses), placed on the EEG timeline by the device sample index; the journey report assigns each analysis window to the step containing its centre and reports mean z of valid windows per step. "I'm reading aloud" marks speech intervals, which are excluded from statistics.
+
 ## Analysis windows
 4‑s windows, 2‑s step (50 % overlap), on the device‑time sample grid. Window completeness = received / expected samples. For spectral estimation only, short gaps are bridged linearly inside the window; such windows (completeness < 95 %) are flagged `missing_samples` and excluded.
 
@@ -39,7 +42,7 @@ Derived: relative power (band / total 1–45 Hz), individual alpha peak (max of 
 | poor_signal | suspected | device quality = bad |
 | electrode_instability | suspected | peak‑to‑peak > 250 µV |
 | eye_movement | suspected | F5/F6 1–4 Hz excursion > 120 µV with F5–F6 r > 0.8 |
-| muscle_emg | suspected | 20–45 Hz log‑log slope > −0.5 and gamma rel > 25 % |
+| muscle_emg | suspected | 20–45 Hz log‑log slope > −0.5 and gamma rel > 25 %, **or** a transient burst: the RMS of >25 Hz activity in any 0.5‑s block exceeds 3× the lower‑quartile block RMS of the window (added in v1.1 after simulated short jaw clenches produced spurious gamma z spikes) |
 | jaw_or_facial | suspected | EMG signature on ≥ 4 channels |
 | line_interference | suspected | (rawUnfiltered) line bin / neighbours > 8 |
 
