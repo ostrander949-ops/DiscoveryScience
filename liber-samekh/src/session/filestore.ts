@@ -38,7 +38,9 @@ export class MemoryFileStore implements FileStore {
 export class IdbFileStore implements FileStore {
   private db: Promise<IDBDatabase>;
   constructor(name = 'liber-samekh-files') {
-    this.db = new Promise((res, rej) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    // the promise's rejection (no IndexedDB, e.g. under Node) surfaces on first use, never as an unhandled rejection
+    this.db = new Promise((res, rej) => { if (typeof indexedDB === 'undefined') { rej(new Error('IndexedDB unavailable')); return; } const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    this.db.catch(() => undefined);
   }
   private async tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
     const db = await this.db; return new Promise((res, rej) => { const q = fn(db.transaction('f', mode).objectStore('f')); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });

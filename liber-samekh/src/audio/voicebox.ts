@@ -1,5 +1,5 @@
-import { CapacitorHttp } from '@capacitor/core';
-import { isNative } from '../native/bridge';
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
+const isNative = () => Capacitor.isNativePlatform();
 import { sha256Hex } from '../export/sha256';
 import type { FileStore } from '../session/filestore';
 import { AudioLibrary } from './library';
