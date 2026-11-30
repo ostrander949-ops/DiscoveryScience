@@ -1,0 +1,73 @@
+apply plugin: 'com.android.application'
+
+// Release signing: read from ~/.android/discovery-science-upload.properties (same convention as
+// Celestial Above) or from LS_KEYSTORE_* environment variables in CI. No key is stored in the repository.
+def uploadProps = new Properties()
+def uploadPropsFile = file(System.getProperty("user.home") + "/.android/discovery-science-upload.properties")
+if (uploadPropsFile.exists()) { uploadProps.load(new FileInputStream(uploadPropsFile)) }
+def envKs = System.getenv("LS_KEYSTORE_FILE")
+
+android {
+    namespace "com.discoveryscience.libersamekh"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.discoveryscience.libersamekh"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 3
+        versionName "1.2.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (envKs) {
+                storeFile file(envKs); storePassword System.getenv("LS_KEYSTORE_PASSWORD"); keyAlias System.getenv("LS_KEY_ALIAS"); keyPassword System.getenv("LS_KEY_PASSWORD")
+            } else if (uploadPropsFile.exists()) {
+                storeFile file(uploadProps['storeFile']); storePassword uploadProps['storePassword']; keyAlias uploadProps['keyAlias']; keyPassword uploadProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (envKs || uploadPropsFile.exists()) { signingConfig signingConfigs.release }
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    implementation "com.google.android.gms:play-services-location:21.3.0"
+    implementation "androidx.core:core:$androidxCoreVersion"
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

@@ -1,0 +1,40 @@
+{
+ "schema": "discoveryscience.libersamekh.lexicon-classification/1",
+ "provenance": "historical_contextualization",
+ "method": "Each word of Point I is classified by linguistic origin only where the origin is widely documented (Greek vocabulary, the Hebrew divine names, Egyptian god- and personal names). Every other word is classified 'vox_magica_uncertain': a 'barbarous name' (Greek: onomata barbara) of the Graeco-Egyptian magical papyri whose origin is disputed or unknown. Crowley's own interpretation is always his English gloss in Point I, reproduced verbatim from the text, never this file.",
+ "categories": {
+  "greek": "Ordinary Greek vocabulary (meaning documented in Greek lexica).",
+  "hebrew_derived": "A Hebrew divine name or word, usually as transmitted through Greek.",
+  "egyptian_derived": "An Egyptian divine or personal name in an early 20th-century transliteration.",
+  "crowley_restoration": "A form introduced or respelled by Crowley in his 'magical restoration' of the invocation (it differs from the Goetia/Goodwin text).",
+  "vox_magica_uncertain": "Barbarous name of uncertain or disputed origin. No etymology is asserted."
+ },
+ "entries": {
+  "ASAR UN-NEFER": {"category": "egyptian_derived", "note": "Standard early 20th-century transliteration of the Egyptian epithet of Osiris, wsir wnn-nfr (Wennefer). The Goetia text reads 'Osorronophris'.", "sources": ["SRC-GOETIA-1904", "SRC-GOODWIN-1852"]},
+  "IA-BESZ": {"category": "egyptian_derived", "note": "Crowley's form; the element BESZ is commonly read as the Egyptian god Bes. The Goetia text reads 'Iabas'.", "sources": ["SRC-GOETIA-1904"]},
+  "IA-APOPHRASZ": {"category": "egyptian_derived", "note": "The element APOPHRASZ is commonly read as Apep (Greek Apophis). The Goetia text reads 'Iapos'.", "sources": ["SRC-GOETIA-1904"]},
+  "ANKH-F-N-KHONSU": {"category": "crowley_restoration", "note": "Egyptian personal name of the priest of the 'Stele of Revealing'. Crowley substitutes it for 'Moses' (Point II, Aa: 'The Beast 666 Himself used Ankh-f-n-Khonsu and Khem in this section').", "sources": ["SRC-DCCC"]},
+  "KHEM": {"category": "egyptian_derived", "note": "Egyptian name of Egypt (kmt). Substituted by Crowley for 'Israel' (Point II, Aa).", "sources": ["SRC-DCCC"]},
+  "PTAH-APO-PHRASZ-RA": {"category": "crowley_restoration", "note": "Crowley's reading; the Goetia has 'Paphro Osorronophris'. Point II, Aa explains Crowley's interpretation.", "sources": ["SRC-DCCC", "SRC-GOETIA-1904"]},
+  "ThIAF": {"category": "vox_magica_uncertain", "note": "Contains IAF, Crowley's spelling of IAO (see Point I, B note on F).", "sources": ["SRC-DCCC"]},
+  "IAF": {"category": "hebrew_derived", "note": "IAO is the common Greek rendering of a Hebrew divine name in magical papyri and Gnostic texts; Crowley writes F for the final letter and discusses the formula in Point II, J.", "sources": ["SRC-DCCC"]},
+  "IAFTh": {"category": "vox_magica_uncertain", "sources": ["SRC-DCCC"]},
+  "RU-ABRA-IAF": {"category": "vox_magica_uncertain", "sources": ["SRC-DCCC"]},
+  "APhEN-IAF": {"category": "vox_magica_uncertain", "sources": ["SRC-DCCC"]},
+  "ABRASAX": {"category": "vox_magica_uncertain", "note": "Abrasax (Abraxas) is a well-attested name in Graeco-Egyptian magic and Gnostic sources; its origin is disputed. Its letters total 365 in Greek isopsephy, a commonly noted property.", "sources": ["SRC-DCCC"]},
+  "ISChURE": {"category": "greek", "note": "Greek 'ischyre', vocative of ischyros, 'mighty' (Crowley's gloss: 'Mighty art Thou!').", "sources": ["SRC-DCCC"]},
+  "PUR": {"category": "greek", "note": "Greek pyr, 'fire' (Crowley's gloss: 'Thou Fire!').", "sources": ["SRC-DCCC"]},
+  "GAIA": {"category": "greek", "note": "Greek gaia, 'earth' (Crowley's gloss: 'Leap up, thou Earth!').", "sources": ["SRC-DCCC"]},
+  "ANGELOS TON ThEON": {"category": "greek", "note": "Greek angelos ton theon, 'angel/messenger of the gods'.", "sources": ["SRC-DCCC"]},
+  "AD-ON-A-I": {"category": "hebrew_derived", "note": "Hebrew Adonai, 'my Lord'. Crowley's own note (Point I, G, note 1) gives his Qabalistic reading.", "sources": ["SRC-DCCC"]},
+  "SABRIAM": {"category": "vox_magica_uncertain", "sources": ["SRC-DCCC"]},
+  "SA-BA-FT": {"category": "vox_magica_uncertain", "note": "Often compared with Hebrew Sabaoth ('hosts'); Crowley's own reading is his gloss and Point II, J.", "sources": ["SRC-DCCC"]},
+  "IAF:SABAF": {"category": "crowley_restoration", "note": "Crowley's 'Proclamation of the Beast 666' (Section J), explained in Point II, J.", "sources": ["SRC-DCCC"]},
+  "BABALON-BAL-BIN-ABAFT": {"category": "crowley_restoration", "note": "BABALON is Crowley's Thelemic spelling; the remaining elements are barbarous names.", "sources": ["SRC-DCCC"]},
+  "AThOR-e-BAL-O": {"category": "vox_magica_uncertain", "note": "Crowley's gloss connects ATHOR with Hathor (Egyptian goddess); the full word's origin is uncertain.", "sources": ["SRC-DCCC"]},
+  "BAS-AUMGN": {"category": "crowley_restoration", "note": "AUMGN is Crowley's extension of the Sanskrit syllable AUM; Crowley explains it in his note to Section F and in Book 4, Part III.", "sources": ["SRC-DCCC"]},
+  "MA": {"category": "vox_magica_uncertain", "sources": ["SRC-DCCC"]},
+  "ASAL-ON-AI": {"category": "vox_magica_uncertain", "sources": ["SRC-DCCC"]}
+ },
+ "pronunciation_policy": "No historically attested pronunciation exists for the voces magicae. The app's guidance is generated from Crowley's own orthographic statements in the text (the note on F in Section B) plus explicit, labelled modern conventions (continental vowels; Th, Ph, Ch as Greek theta, phi, chi). Every guide carries an uncertainty level and never claims to be the correct pronunciation."
+}
