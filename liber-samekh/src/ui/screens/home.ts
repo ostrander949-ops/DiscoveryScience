@@ -26,10 +26,11 @@ export async function renderHome(root: HTMLElement) {
 
     <button class="begin" id="begin">Begin the rite</button>
     <div class="home-opts">
-      <label class="inline"><input type="checkbox" id="voice" ${app.settings.narration !== 'none' ? 'checked' : ''}> Spoken guidance</label>
+      <label class="inline"><input type="checkbox" id="voice" ${app.settings.narration !== 'none' ? 'checked' : ''}> Spoken guidance${app.settings.narration === 'voicebox' && app.voicebox.configured() ? ` · ${esc(app.settings.voiceboxVoice)}` : ''}</label>
       <label class="inline"><input type="checkbox" id="amb" ${localStorage.getItem('ls-ambient') !== '0' ? 'checked' : ''}> Ambient sound</label>
       <label class="inline"><input type="checkbox" id="tone" ${app.settings.feedbackTone ? 'checked' : ''}> Feedback tone</label>
     </div>
+    ${app.settings.narration === 'voicebox' && !app.voicebox.configured() ? `<p class="home-note"><a href="#/settings?focus=voicebox">Set up narration in your Voicebox voice (${esc(app.settings.voiceboxVoice)}) →</a></p>` : ''}
     <p class="home-note">A modern guided practice based on the historical text. It does not claim to reproduce the original operation or to produce contact with any being. The EEG measures physiology only.</p>
   </section>
   <section class="home-last" id="last"></section>
@@ -47,7 +48,7 @@ export async function renderHome(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>('[data-pace]').forEach((b) => b.addEventListener('click', () => {
     localStorage.setItem('ls-pace', b.dataset.pace!); root.querySelectorAll('.pace-card').forEach((c) => { c.classList.toggle('on', c === b); c.setAttribute('aria-checked', String(c === b)); });
   }));
-  root.querySelector('#voice')!.addEventListener('change', (e) => app.saveSettings({ narration: (e.target as HTMLInputElement).checked ? 'tts' : 'none' }));
+  root.querySelector('#voice')!.addEventListener('change', (e) => app.saveSettings({ narration: (e.target as HTMLInputElement).checked ? (app.voicebox.configured() ? 'voicebox' : 'tts') : 'none' }));
   root.querySelector('#tone')!.addEventListener('change', (e) => app.saveSettings({ feedbackTone: (e.target as HTMLInputElement).checked }));
   root.querySelector('#amb')!.addEventListener('change', (e) => localStorage.setItem('ls-ambient', (e.target as HTMLInputElement).checked ? '1' : '0'));
   root.querySelector('#begin')!.addEventListener('click', async () => {

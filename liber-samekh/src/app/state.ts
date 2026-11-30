@@ -12,17 +12,19 @@ import { headingService } from '../compass/heading';
 import type { WindowFeatures } from '../dsp/analyzer';
 import { PracticeRunner } from '../practice/runner';
 import { buildRite, RitePace } from '../practice/rite';
+import { VoiceboxNarrator } from '../audio/voicebox';
 
 export interface Settings {
   reducedMotion: boolean; lineHz: 50 | 60; stream: StreamKind; feedbackMode: 'immersive' | 'fiveband' | 'research';
   feedbackVariable: 'alpha_rel' | 'alpha_stability' | 'theta_z' | 'alpha_z' | 'gamma_quiet_z' | 'none'; feedbackTone: boolean;
-  showLabels: boolean; colourCorrespondences: boolean; edition: string; narration: 'none' | 'recorded' | 'tts'; ttsRate: number;
+  showLabels: boolean; colourCorrespondences: boolean; edition: string; narration: 'none' | 'recorded' | 'tts' | 'voicebox'; ttsRate: number;
+  voiceboxUrl: string; voiceboxVoice: string; voiceboxReadPassages: boolean;
   manualLocation: { lat: number; lon: number } | null; useLocation: boolean; includeJournalInExport: boolean; encryptExports: boolean; zThreshold: number;
   xlsxRawRows: number; onboarded: boolean;
 }
 const DEFAULTS: Settings = {
   reducedMotion: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches, lineHz: 60, stream: 'raw', feedbackMode: 'immersive', feedbackVariable: 'alpha_rel', feedbackTone: false,
-  showLabels: true, colourCorrespondences: true, edition: 'otohu', narration: 'none', ttsRate: 0.85, manualLocation: null, useLocation: false, includeJournalInExport: false,
+  showLabels: true, colourCorrespondences: true, edition: 'otohu', narration: 'voicebox', ttsRate: 0.85, voiceboxUrl: '', voiceboxVoice: 'Monty', voiceboxReadPassages: true, manualLocation: null, useLocation: false, includeJournalInExport: false,
   encryptExports: false, zThreshold: 2, xlsxRawRows: 200000, onboarded: false,
 };
 const KEY = 'liber-samekh-settings-v1';
@@ -40,6 +42,7 @@ class App {
   quality: SignalQualitySample | null = null; status: DeviceStatusSample | null = null; connection: ConnectionState = 'disconnected';
   location: { lat: number; lon: number; source: string } | null = null; recorder: SessionRecorder | null = null; runner: SessionRunner | null = null; practice: PracticeRunner | null = null;
   lastWindow: WindowFeatures | null = null; private unsubs: (() => void)[] = [];
+  readonly voicebox = new VoiceboxNarrator(fileStore, () => this.settings.voiceboxUrl, () => this.settings.voiceboxVoice);
 
   saveSettings(p: Partial<Settings>) { this.settings = { ...this.settings, ...p }; try { localStorage.setItem(KEY, JSON.stringify(this.settings)); } catch { /* storage full */ } document.documentElement.classList.toggle('reduced-motion', this.settings.reducedMotion); this.events.emit('settings', this.settings); }
   toast(m: string) { this.events.emit('toast', m); }

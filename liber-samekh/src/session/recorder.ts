@@ -5,7 +5,7 @@ import { Baseline, buildBaseline, zScore } from '../dsp/zscore';
 import type { AccelSample, ConnectionState, DeviceDescriptor, EegEpoch, EegProvider, SignalQualitySample, StreamKind } from '../eeg/types';
 import { BufferedAppender, FileStore } from './filestore';
 
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
 export const RAW_ROWS_PER_PART = 60000; // ~3.9 min at 256 Hz: bounds memory when exporting
 
 export interface SessionEvent {

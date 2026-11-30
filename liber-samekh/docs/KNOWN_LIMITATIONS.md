@@ -20,6 +20,10 @@
 * No recorded original narration is bundled; users record or import their own.
 * Copyright clearance per territory (especially regarding O.T.O. claims) needs legal review before store release.
 
+## Voicebox narration
+* Tested against a mock server implementing Voicebox's OpenAI-compatible API (`/v1/audio/voices`, `/v1/audio/speech`), not yet against the real Voicebox app on the user's computer.
+* The phone and computer must be on the same network and Voicebox must have network access allowed; generation speed depends on the computer (prepare narration in advance).
+
 ## Product
 * The release AAB is unsigned until an upload key is configured.
 * Store screenshots show the built‑in simulator (labelled), not real EEG.

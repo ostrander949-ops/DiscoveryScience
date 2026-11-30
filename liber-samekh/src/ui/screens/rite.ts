@@ -7,7 +7,7 @@ import { TEXT } from '../../content/text';
 import type { WindowFeatures } from '../../dsp/analyzer';
 import { SYMBOLS, toSvg } from '../../geometry/symbols';
 import type { PracticeState } from '../../practice/runner';
-import type { RiteStep } from '../../practice/rite';
+import { narrationText, passageText, type RiteStep } from '../../practice/rite';
 import { speak, stopSpeaking } from '../../native/bridge';
 import { esc, tag, toast } from '../dom';
 import { feedbackValue } from '../feedback';
@@ -95,13 +95,35 @@ export function renderRite(root: HTMLElement) {
     void narrate(st);
   };
 
+  let narrToken = 0;
   const narrate = async (st: RiteStep) => {
-    await stopSpeaking(); audio.stopNarration();
-    if (app.settings.narration === 'none') return;
+    const token = ++narrToken; await stopSpeaking(); audio.stopNarration();
+    const mode = app.settings.narration;
+    if (mode === 'none') return;
+    if (mode === 'voicebox' && app.voicebox.configured()) {
+      const vb = app.voicebox; const nextStep = p.steps[p.index + 1];
+      try {
+        const guide = await vb.get(narrationText(st), st.title);
+        if (token !== narrToken || !guide) return;
+        // prepare the following step while this one plays
+        if (nextStep) void vb.get(narrationText(nextStep), nextStep.title).catch(() => undefined);
+        const passage = st.passage && app.settings.voiceboxReadPassages ? passageText(st.passage) : '';
+        const passageUrl = passage ? vb.get(passage, `Section ${st.passage}`) : null;
+        await audio.playNarration(guide, async () => {
+          if (!passageUrl || token !== narrToken) return;
+          const u = await passageUrl.catch(() => null); if (u && token === narrToken) void audio.playNarration(u);
+        });
+      } catch (e) {
+        if (token !== narrToken) return;
+        toast(`Voicebox unavailable (${String((e as Error).message ?? e).slice(0, 80)}). Using the phone's voice for now.`);
+        void speak(narrationText(st), app.settings.ttsRate);
+      }
+      return;
+    }
     const lib = new AudioLibrary(app.store);
     const rec = st.passage ? (await lib.forPassage(`I.${st.passage}`, TEXT.text_version))[0] : null;
-    if (rec && app.settings.narration === 'recorded') { const u = await lib.url(rec); if (u) { void audio.playNarration(u); return; } }
-    void speak(`${st.title}. ${st.turn ?? ''} ${st.guidance.join(' ')}`, app.settings.ttsRate);
+    if (rec && mode === 'recorded') { const u = await lib.url(rec); if (u) { void audio.playNarration(u); return; } }
+    void speak(narrationText(st), app.settings.ttsRate);
   };
 
   const update = (s: PracticeState) => {

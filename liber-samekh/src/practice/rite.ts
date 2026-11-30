@@ -144,3 +144,11 @@ export function buildRite(pace: RitePace = 'full'): RiteStep[] {
   return steps;
 }
 export const riteSeconds = (steps: RiteStep[], readingEstimate = 60) => steps.reduce((s, x) => s + (x.seconds ?? (x.kind === 'read' ? readingEstimate : 30)), 0);
+
+/** What the narrator says at the start of a step (identical text => identical cached clip). */
+export const narrationText = (s: RiteStep) => `${s.title}. ${s.turn ? s.turn + ' ' : ''}${s.guidance.join(' ')}`;
+/** The words of a Point I section as read aloud: each barbarous name followed by Crowley's gloss. */
+export function passageText(letter: string): string {
+  const sec = point1(letter); if (!sec) return '';
+  return sec.items.map((it) => stripMarkers(it.type === 'barbarous_name' ? `${it.name_clean}. ${(it.gloss ?? '').replace(/^"|"$/g, '')}` : it.text ?? '')).join('\n');
+}
